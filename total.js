@@ -1,1 +1,1 @@
-module.exports = (price, quantity) => price + quantity;
+module.exports = (price, quantity) => price * quantity;
