@@ -1,0 +1,26 @@
+name: Shopping cart CI and delivery
+on:
+  push:
+    branches: [ci-cd-demo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that 3 items at ₹100 cost ₹300
+        run: node -e "require('node:assert/strict').equal(require('./total')(100,3),300)"
+  deliver:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the receipt
+        run: |
+          node -p "'<!doctype html><meta charset=utf-8><title>Receipt</title><h1>3 × ₹100 = ₹' + require('./total')(100,3) + '</h1>'" > index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shopping-receipt
+          path: index.html
